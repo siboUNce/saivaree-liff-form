@@ -311,6 +311,7 @@ header img {
             <span id="points-tier" class="points-tier hidden"></span>
           </div>
           <div class="points-value"><span id="points-value">0</span><small data-i18n="pointsUnit">แต้ม</small></div>
+          <p id="points-expiring" class="account-detail hidden"></p>
           <div id="points-coupon" class="points-coupon hidden">
             <strong data-i18n="birthdayCoupon">🎂 คูปองวันเกิดเดือนนี้</strong>
             <span id="points-coupon-name"></span>
@@ -680,6 +681,7 @@ header img {
     pointsUnit: { th: 'แต้ม', en: 'pts' },
     birthdayCoupon: { th: '🎂 คูปองวันเกิดเดือนนี้', en: '🎂 Birthday coupon this month' },
     validUntil: { th: 'ใช้ได้ถึง', en: 'Valid until' },
+    pointsExpiring: { th: '{n} แต้มจะหมดอายุ {date}', en: '{n} pts expire on {date}' },
     rewardsTitle: { th: 'ของรางวัลแลกแต้ม', en: 'Rewards' },
     historyTitle: { th: 'ความเคลื่อนไหวล่าสุด', en: 'Recent activity' },
     pointsHint: { th: 'แจ้งพนักงานที่เคาน์เตอร์เพื่อแลกของรางวัลหรือใช้คูปอง', en: 'Ask our staff at the counter to redeem a reward or use your coupon.' },
@@ -963,6 +965,15 @@ header img {
     var tier = document.getElementById('points-tier');
     tier.textContent = membership.tier || '';
     tier.classList.toggle('hidden', !membership.tier);
+
+    var expiring = membership.expiring;
+    var expiringEl = document.getElementById('points-expiring');
+    expiringEl.classList.toggle('hidden', !expiring);
+    expiringEl.textContent = expiring
+      ? STR.pointsExpiring[LANG]
+          .replace('{n}', (Number(expiring.points) || 0).toLocaleString())
+          .replace('{date}', formatThaiDate(expiring.date))
+      : '';
 
     var coupon = membership.birthday_coupon;
     document.getElementById('points-coupon').classList.toggle('hidden', !coupon);

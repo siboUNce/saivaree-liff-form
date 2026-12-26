@@ -117,6 +117,7 @@ header img {
   input[type="date"],
   input[type="email"],
   input[type="tel"],
+  select,
   textarea {
     width: 100%;
     padding: 10px 12px;
@@ -129,7 +130,7 @@ header img {
     color: var(--text);
   }
   textarea { resize: vertical; min-height: 60px; }
-  input:focus, textarea:focus {
+  input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--accent);
   }
@@ -326,6 +327,7 @@ header img {
       <h2 data-i18n="coursesTitle">คอร์ส / สิทธิ์ที่เหลือ</h2>
       <ul id="account-courses" class="account-courses"></ul>
       <p id="account-courses-empty" class="empty-state hidden" data-i18n="coursesEmpty">ยังไม่มีคอร์สหรือสิทธิ์คงเหลือ</p>
+      <button type="button" class="secondary-btn register-other-btn" data-i18n="registerOther">ลงทะเบียนให้คนอื่น เช่น ลูก หรือพ่อแม่</button>
     </section>
 
     <section id="account-link" class="section hidden">
@@ -343,6 +345,7 @@ header img {
         <p id="account-link-message" class="account-message hidden" role="alert"></p>
       </form>
       <button type="button" id="show-registration" class="secondary-btn" data-i18n="showRegistration">ยังไม่เคยเป็นคนไข้ — ลงทะเบียนคนไข้ใหม่</button>
+      <button type="button" class="secondary-btn register-other-btn" data-i18n="registerOther">ลงทะเบียนให้คนอื่น เช่น ลูก หรือพ่อแม่</button>
     </section>
 
     <section id="account-confirm" class="section hidden">
@@ -368,8 +371,25 @@ header img {
       <button type="button" id="back-to-account" class="back-btn" data-i18n="backToAccount">กลับไปข้อมูลของฉัน</button>
       <form id="patient-form">
 
+      <div class="section hidden" id="registrar-section">
+        <h2 data-i18n="registrarTitle">ผู้ลงทะเบียนแทน</h2>
+        <p class="account-copy" data-i18n="registrarIntro">กรอกข้อมูลของคุณในส่วนนี้ ส่วนข้อมูลด้านล่างให้กรอกของคนไข้</p>
+        <label for="registrarName"><span data-i18n="registrarName">ชื่อ-นามสกุลของคุณ</span> <span class="req">*</span></label>
+        <input type="text" id="registrarName">
+        <label for="registrarRelation"><span data-i18n="registrarRelation">คุณเป็นอะไรกับคนไข้</span> <span class="req">*</span></label>
+        <select id="registrarRelation">
+          <option value="" data-i18n="relChoose">เลือก</option>
+          <option value="parent" data-i18n="relParent">พ่อ/แม่</option>
+          <option value="guardian" data-i18n="relGuardian">ผู้ปกครองตามกฎหมาย</option>
+          <option value="child" data-i18n="relChild">ลูก</option>
+          <option value="spouse" data-i18n="relSpouse">สามี/ภรรยา</option>
+          <option value="sibling" data-i18n="relSibling">พี่น้อง</option>
+          <option value="other" data-i18n="relOther">ญาติ/ผู้ดูแล/อื่นๆ</option>
+        </select>
+      </div>
+
       <div class="section">
-        <h2 data-i18n="section1">1. ข้อมูลส่วนตัว</h2>
+        <h2 id="patient-section-title" data-i18n="section1">1. ข้อมูลส่วนตัว</h2>
 
         <label><span data-i18n="firstName">ชื่อ</span> <span class="req">*</span></label>
         <input type="text" id="firstName" required>
@@ -404,6 +424,7 @@ header img {
 
         <label><span data-i18n="phone">เบอร์ติดต่อ</span> <span class="req">*</span></label>
         <input type="tel" id="phone" required>
+        <div class="hint hidden" id="shared-phone-hint" data-i18n="sharedPhoneHint">ถ้าคนไข้ไม่มีเบอร์ของตัวเอง ใช้เบอร์ของคุณได้</div>
         <div class="error-text" id="err-phone" data-i18n="phoneErr">กรอกเบอร์โทรศัพท์ให้ถูกต้อง (เช่น 0812345678)</div>
 
         <label><span data-i18n="email">อีเมล</span> <span class="req">*</span></label>
@@ -524,17 +545,21 @@ header img {
         <p class="consent-statement" data-i18n="consentTreatmentStatement">ทางคลินิกมีความจำเป็นต้องเก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคลของท่าน เพื่อการให้บริการด้านโรคผิวหนังและความงาม รวมถึงการจัดทำประวัติคนไข้ การบันทึกรูปถ่ายก่อนและหลังทำการรักษา และการติดตามผลการรักษา</p>
         <div class="checkbox-row">
           <input type="checkbox" id="consentTreatment" required>
-          <label for="consentTreatment"><span data-i18n="consentTreatmentLabel">ข้าพเจ้าได้อ่านและยินยอมตามข้อความข้างต้น</span> <span class="req">*</span></label>
+          <label for="consentTreatment"><span id="consent-text" data-i18n="consentTreatmentLabel">ข้าพเจ้าได้อ่านและยินยอมตามข้อความข้างต้น</span> <span class="req">*</span></label>
         </div>
 
+        <div id="marketing-block">
         <label><span data-i18n="marketingQuestion">ข้าพเจ้ายินยอมให้คลินิกส่งข่าวสาร โปรโมชั่น หรือข้อมูลทางการแพทย์เกี่ยวกับโรคผิวหนังและความงามผ่าน SMS/Email/Line/Facebook Messenger หรือไม่</span> <span class="req">*</span></label>
         <div class="radio-row">
           <label><input type="radio" name="consentMarketing" value="yes" required> <span data-i18n="consentYes">ยินยอม</span></label>
           <label><input type="radio" name="consentMarketing" value="no"> <span data-i18n="consentNo">ไม่ยินยอม</span></label>
         </div>
+        </div>
 
-        <label><span data-i18n="signatureLabel">พิมพ์ชื่อ-นามสกุลเพื่อยืนยันการยินยอม (e-signature)</span> <span class="req">*</span></label>
+        <div id="signature-block">
+        <label><span id="signature-text" data-i18n="signatureLabel">พิมพ์ชื่อ-นามสกุลเพื่อยืนยันการยินยอม (e-signature)</span> <span class="req">*</span></label>
         <input type="text" id="signatureName" required>
+        </div>
       </div>
 
       <button type="submit" id="submit-btn" data-i18n="submitBtn">ส่งข้อมูลลงทะเบียน</button>
@@ -690,6 +715,26 @@ header img {
     confirmNo: { th: 'ไม่ใช่', en: 'No, go back' },
     confirming: { th: 'กำลังเชื่อมบัญชี...', en: 'Linking account...' },
     showRegistration: { th: 'ยังไม่เคยเป็นคนไข้ — ลงทะเบียนคนไข้ใหม่', en: 'New patient — register now' },
+    registerOther: { th: 'ลงทะเบียนให้คนอื่น เช่น ลูก หรือพ่อแม่', en: 'Register someone else, e.g. your child or parent' },
+    registrarTitle: { th: 'ผู้ลงทะเบียนแทน', en: 'Person filling in this form' },
+    registrarIntro: { th: 'กรอกข้อมูลของคุณในส่วนนี้ ส่วนข้อมูลด้านล่างให้กรอกของคนไข้', en: 'Enter your own details here. Everything below is about the patient.' },
+    registrarName: { th: 'ชื่อ-นามสกุลของคุณ', en: 'Your full name' },
+    registrarRelation: { th: 'คุณเป็นอะไรกับคนไข้', en: 'You are the patient’s' },
+    relChoose: { th: 'เลือก', en: 'Select' },
+    relParent: { th: 'พ่อ/แม่', en: 'Parent' },
+    relGuardian: { th: 'ผู้ปกครองตามกฎหมาย', en: 'Legal guardian' },
+    relChild: { th: 'ลูก', en: 'Child' },
+    relSpouse: { th: 'สามี/ภรรยา', en: 'Husband / wife' },
+    relSibling: { th: 'พี่น้อง', en: 'Brother / sister' },
+    relOther: { th: 'ญาติ/ผู้ดูแล/อื่นๆ', en: 'Relative / carer / other' },
+    section1Other: { th: '1. ข้อมูลของคนไข้', en: '1. Patient Information' },
+    sharedPhoneHint: { th: 'ถ้าคนไข้ไม่มีเบอร์ของตัวเอง ใช้เบอร์ของคุณได้', en: 'If the patient has no phone, you can use your number.' },
+    consentGuardianLabel: { th: 'ข้าพเจ้าเป็นพ่อแม่หรือผู้ปกครองของคนไข้ ได้อ่านและยินยอมตามข้อความข้างต้นแทนคนไข้', en: 'I am the patient’s parent or legal guardian. I have read the statement above and consent on the patient’s behalf.' },
+    consentPendingLabel: { th: 'ข้าพเจ้าได้รับอนุญาตให้ส่งข้อมูลนี้ และทราบว่าคนไข้ (หรือผู้ปกครอง หากอายุไม่ถึง 20 ปี) ต้องลงชื่อยินยอมที่คลินิก', en: 'I have permission to send this information. I understand that the patient (or a guardian, if under 20) must sign the consent at the clinic.' },
+    signatureGuardianLabel: { th: 'พิมพ์ชื่อ-นามสกุลของผู้ปกครองเพื่อยืนยันการยินยอม (e-signature)', en: 'Type the guardian’s full name to confirm consent (e-signature)' },
+    msgNeedRegistrar: { th: 'กรุณากรอกชื่อของคุณ และเลือกว่าคุณเป็นอะไรกับคนไข้', en: 'Please enter your name and your relationship to the patient.' },
+    msgNeedPermission: { th: 'กรุณากดยืนยันในข้อ 5 ก่อนส่งฟอร์ม', en: 'Please tick the confirmation in section 5 before submitting.' },
+    msgConsentAtClinic: { th: 'กรุณาให้คนไข้หรือผู้ปกครองลงชื่อยินยอมกับเจ้าหน้าที่ที่คลินิก', en: 'The patient or a guardian must sign the consent with our staff at the clinic.' },
     backToAccount: { th: 'กลับไปข้อมูลของฉัน', en: 'Back to My Account' },
     retryAccount: { th: 'ลองอีกครั้ง', en: 'Try again' },
     msgAccountReconnect: { th: 'ไม่สามารถเชื่อมต่อกับ LINE ได้ กรุณาปิดแล้วเปิดหน้านี้ใหม่', en: 'Unable to connect with LINE. Please close and reopen this page.' },
@@ -843,10 +888,15 @@ header img {
       action: 'registration_status',
       accessToken: data.accessToken,
       phone: data.phone,
-      birthdate: data.dobIso
+      birthdate: data.dobIso,
+      registerFor: data.registerFor,
+      idNumber: data.registerFor ? data.idNumber : undefined
     }).then(function (result) {
       var hn = result && result.ok === true && result.data && result.data.saved === true && result.data.hn;
-      return hn ? { status: 'ok', hn: hn, accountLinkPending: true } : null;
+      if (!hn) return null;
+      return data.registerFor
+        ? { status: 'ok', hn: hn, registeredFor: 'other', consentPending: !data.signatureName }
+        : { status: 'ok', hn: hn, accountLinkPending: true };
     }, function () {
       return null;
     });
@@ -1341,6 +1391,80 @@ header img {
     }
   }
 
+  // ---- registering someone else ----
+  // The patient gets an HN without a LINE account; this LINE account stays the
+  // registrar's. The server decides again who may sign.
+  var registerMode = 'self';
+  var registrationReturnView = 'account-link';
+  var registrationDone = false;
+
+  function setText(id, key) {
+    var el = document.getElementById(id);
+    el.setAttribute('data-i18n', key);
+    el.textContent = STR[key][LANG];
+  }
+
+  // A parent or legal guardian signs for a patient under 20; anyone else cannot.
+  function guardianSigns() {
+    var relation = document.getElementById('registrarRelation').value;
+    var dob = normalizeBirthdate(document.getElementById('dob').value);
+    return (relation === 'parent' || relation === 'guardian') && !!dob && ageInYears(dob) < 20;
+  }
+
+  function refreshRegistrationMode() {
+    var other = registerMode === 'other';
+    var signs = !other || guardianSigns();
+    document.getElementById('registrar-section').classList.toggle('hidden', !other);
+    document.getElementById('shared-phone-hint').classList.toggle('hidden', !other);
+    document.getElementById('marketing-block').classList.toggle('hidden', other);
+    document.getElementById('signature-block').classList.toggle('hidden', !signs);
+    // A hidden required field would block the browser from submitting the form.
+    document.getElementById('registrarName').required = other;
+    document.getElementById('registrarRelation').required = other;
+    document.querySelector('input[name="consentMarketing"]').required = !other;
+    document.getElementById('signatureName').required = signs;
+    setText('patient-section-title', other ? 'section1Other' : 'section1');
+    setText('signature-text', other ? 'signatureGuardianLabel' : 'signatureLabel');
+    var consentKey = !other ? 'consentTreatmentLabel' : (signs ? 'consentGuardianLabel' : 'consentPendingLabel');
+    var consentText = document.getElementById('consent-text');
+    if (consentText.getAttribute('data-i18n') !== consentKey) {
+      // The tick was for a different statement.
+      document.getElementById('consentTreatment').checked = false;
+    }
+    setText('consent-text', consentKey);
+  }
+
+  function openRegistration(mode, returnView) {
+    if (registerMode !== mode || registrationDone) {
+      document.getElementById('patient-form').reset();
+      document.getElementById('dob-preview').textContent = '';
+      showStatus('', '');
+    }
+    if (registrationDone) {
+      registrationDone = false;
+      submitInProgress = false;
+      currentRequestId = '';
+      resetSubmitButton(document.getElementById('submit-btn'));
+    }
+    registerMode = mode;
+    registrationReturnView = returnView;
+    refreshRegistrationMode();
+    showAccountView('registration-view');
+    window.scrollTo(0, 0);
+  }
+
+  // The registrar is usually the emergency contact too: fill it in, but never over
+  // something typed by hand.
+  function bindRegistrarToEmergencyContact(sourceId, targetId, read) {
+    var filled = '';
+    document.getElementById(sourceId).addEventListener('change', function (e) {
+      var target = document.getElementById(targetId);
+      if (target.value && target.value !== filled) return;
+      filled = read(e.target);
+      target.value = filled;
+    });
+  }
+
   function toDmy(isoDate) {
     if (!isoDate) return '';
     var parts = isoDate.split('-');
@@ -1410,10 +1534,22 @@ header img {
         showLinkMessage(STR.msgAccountReconnect[LANG]);
         return;
       }
-      showAccountView('registration-view');
+      openRegistration('self', 'account-link');
+    });
+    document.querySelectorAll('.register-other-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openRegistration('other', button.closest('section').id);
+      });
     });
     document.getElementById('back-to-account').addEventListener('click', function () {
-      showAccountView('account-link');
+      showAccountView(registrationReturnView);
+    });
+    document.getElementById('registrarRelation').addEventListener('change', refreshRegistrationMode);
+    bindRegistrarToEmergencyContact('registrarName', 'emergencyName', function (input) {
+      return input.value.trim();
+    });
+    bindRegistrarToEmergencyContact('registrarRelation', 'emergencyRelation', function (select) {
+      return select.value && select.value !== 'other' ? select.options[select.selectedIndex].text : '';
     });
     document.getElementById('retry-account-status').addEventListener('click', function () {
       accountStatusStarted = false;
@@ -1433,6 +1569,7 @@ header img {
 
     document.getElementById('dob').addEventListener('change', function (e) {
       fixBirthdateInput(e.target, document.getElementById('dob-preview'));
+      refreshRegistrationMode();
     });
     document.getElementById('link-birthdate').addEventListener('change', function (e) {
       fixBirthdateInput(e.target, null);
@@ -1446,6 +1583,15 @@ header img {
       if (!registrationAccessToken) {
         showAccountView('account-link');
         showLinkMessage(STR.msgAccountReconnect[LANG]);
+        return;
+      }
+
+      var forOther = registerMode === 'other';
+      var registrarName = document.getElementById('registrarName').value.trim();
+      var registrarRelation = document.getElementById('registrarRelation').value;
+      if (forOther && (!registrarName || !registrarRelation)) {
+        showStatus(STR.msgNeedRegistrar[LANG], 'error');
+        document.getElementById(registrarName ? 'registrarRelation' : 'registrarName').focus();
         return;
       }
 
@@ -1488,17 +1634,20 @@ header img {
         return;
       }
 
+      // Fixing the birthdate above can change who signs.
+      refreshRegistrationMode();
+      var signs = !forOther || guardianSigns();
       if (!document.getElementById('consentTreatment').checked) {
-        showStatus(STR.msgNeedTreatmentConsent[LANG], 'error');
+        showStatus((signs ? STR.msgNeedTreatmentConsent : STR.msgNeedPermission)[LANG], 'error');
         return;
       }
       var marketingChoice = radioValue('consentMarketing');
-      if (!marketingChoice) {
+      if (!forOther && !marketingChoice) {
         showStatus(STR.msgNeedMarketingChoice[LANG], 'error');
         return;
       }
-      var signatureName = document.getElementById('signatureName').value.trim();
-      if (!signatureName) {
+      var signatureName = signs ? document.getElementById('signatureName').value.trim() : '';
+      if (signs && !signatureName) {
         showStatus(STR.msgNeedSignature[LANG], 'error');
         return;
       }
@@ -1535,9 +1684,14 @@ header img {
         referralSource: referralSource,
         mainReason: checkedValues('mainReason', 'mainReasonDetail'),
         consentTreatment: document.getElementById('consentTreatment').checked,
-        consentMarketing: marketingChoice,
+        consentMarketing: forOther ? 'no' : marketingChoice,
         signatureName: signatureName
       };
+      if (forOther) {
+        data.registerFor = 'other';
+        data.registrarName = registrarName;
+        data.registrarRelation = registrarRelation;
+      }
 
       var btn = document.getElementById('submit-btn');
       btn.disabled = true;
@@ -1565,9 +1719,12 @@ header img {
           if (result && result.status === 'ok') {
             var whoText = registeredPatientText(result.hn, data);
             var successMsg = STR.msgSuccess[LANG] + (whoText ? '\n' + whoText : '');
-            if (result.accountLinked !== true && result.accountLinkPending !== true) {
+            if (forOther) {
+              if (result.consentPending) successMsg += '\n' + STR.msgConsentAtClinic[LANG];
+            } else if (result.accountLinked !== true && result.accountLinkPending !== true) {
               successMsg += ' ' + STR.msgRegistrationLinkPending[LANG];
             }
+            registrationDone = true;
             showStatus(successMsg, 'success');
             document.getElementById('patient-form').reset();
             applyLang(LANG);
@@ -1576,6 +1733,9 @@ header img {
 
             if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) {
               var pushText = LANG === 'en' ? '✓ Registration completed' : '✓ ลงทะเบียนคนไข้ใหม่เรียบร้อยแล้วค่ะ';
+              if (forOther) {
+                pushText = LANG === 'en' ? '✓ Registered another person' : '✓ ลงทะเบียนให้คนอื่นเรียบร้อยแล้วค่ะ';
+              }
               if (whoText) {
                 pushText += '\n' + whoText;
               }
